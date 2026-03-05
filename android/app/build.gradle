@@ -1,0 +1,66 @@
+apply plugin: "com.android.application"
+apply plugin: "org.jetbrains.kotlin.android"
+apply plugin: "com.facebook.react"
+
+// -------------------------
+// React Native configuration
+// -------------------------
+react {
+    autolinkLibrariesWithApp()
+    // Keep all JS engine .so files; we force-include Hermes runtime below.
+    enableSoCleanup = false
+}
+
+// -------------------------
+// Proguard configuration
+// -------------------------
+def enableProguardInReleaseBuilds = false
+
+// -------------------------
+// Android configuration
+// -------------------------
+android {
+    compileSdk rootProject.ext.compileSdkVersion
+    buildToolsVersion rootProject.ext.buildToolsVersion
+    ndkVersion rootProject.ext.ndkVersion
+
+    namespace "com.aigradingapp"
+
+    defaultConfig {
+        applicationId "com.aigradingapp"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 1
+        versionName "1.0"
+    }
+
+    signingConfigs {
+        debug {
+            storeFile file('debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+        }
+        release {
+            // Production builds should use your own keystore
+            signingConfig signingConfigs.debug
+            minifyEnabled enableProguardInReleaseBuilds
+            proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
+        }
+    }
+}
+
+// -------------------------
+// Dependencies
+// -------------------------
+dependencies {
+    implementation "com.facebook.react:react-android"
+    // RN 0.84 new runtime boots Hermes by default; include Hermes native libs explicitly.
+    implementation "com.facebook.react:hermes-android"
+}
